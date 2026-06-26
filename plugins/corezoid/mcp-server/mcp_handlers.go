@@ -36,6 +36,7 @@ var toolHandlers = map[string]toolHandler{
 	"list-folders":         handleListFolders,
 	"modify-folder":        handleModifyFolder,
 	"delete-folder":        handleDeleteFolder,
+	"modify-process":       handleModifyProcess,
 	"create-alias":         handleCreateAlias,
 
 	// discovery

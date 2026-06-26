@@ -223,6 +223,28 @@ var toolRegistry = []mcpTool{
 		},
 	},
 	{
+		Name:        "modify-process",
+		Description: "Rename a Corezoid process / state diagram (conv) and/or update its description. At least one of title or description must be supplied. Note: push-process only deploys the scheme and does NOT rename the process — use this tool to change a process title.",
+		InputSchema: map[string]interface{}{
+			"type": "object",
+			"properties": map[string]interface{}{
+				"process_id": map[string]interface{}{
+					"type":        "integer",
+					"description": "Corezoid process (conv) ID to modify",
+				},
+				"title": map[string]interface{}{
+					"type":        "string",
+					"description": "New process title (max 255 chars)",
+				},
+				"description": map[string]interface{}{
+					"type":        "string",
+					"description": "New process description (max 2000 chars)",
+				},
+			},
+			"required": []string{"process_id"},
+		},
+	},
+	{
 		Name:        "create-alias",
 		Description: "Create a short alias for a Corezoid process.",
 		InputSchema: map[string]interface{}{
