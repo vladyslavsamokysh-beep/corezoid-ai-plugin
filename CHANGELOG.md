@@ -1,5 +1,9 @@
 # Changelog
 
+## [Unreleased]
+
+- Feat: `modify-process` MCP tool — rename a process / state diagram (conv) or update its description via the `modify`/`conv` API. Complements `push-process`, which only deploys the scheme and never changes the conv title; renaming previously required the Corezoid UI.
+
 ## [2.5.0]
 
 - Feat: Project CRUD MCP tools — create-project, modify-project, delete-project, show-project — for managing Corezoid projects without leaving the IDE.

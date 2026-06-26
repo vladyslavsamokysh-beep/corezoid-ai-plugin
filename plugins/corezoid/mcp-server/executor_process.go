@@ -422,6 +422,36 @@ func (v *Executor) GetProcessByID(id int) (rsp map[string]any, err error) {
 	return nil, fmt.Errorf("failed to get process: no response from server")
 }
 
+// ModifyProcess renames a process / state diagram (conv) and/or updates its
+// description via the "modify"/"conv" API. At least one of title/description
+// must be non-empty — the caller is expected to enforce that, since the API
+// silently accepts an empty modify. push-process only deploys the scheme and
+// leaves the conv title untouched, so this is the only way to rename an
+// existing process without recreating it (which would change its conv_id and
+// break aliases/references).
+func (v *Executor) ModifyProcess(processID int, title, description string) error {
+	op := map[string]any{
+		"type":       "modify",
+		"obj":        "conv",
+		"obj_id":     processID,
+		"company_id": v.WorkspaceID,
+	}
+	if title != "" {
+		op["title"] = title
+	}
+	if description != "" {
+		op["description"] = description
+	}
+	resp, err := v.req("modify_process", []map[string]any{op})
+	if err != nil {
+		return fmt.Errorf("ModifyProcess request failed: %w", err)
+	}
+	if _, err := firstOp(resp); err != nil {
+		return err
+	}
+	return nil
+}
+
 func (v *Executor) CreateEmptyProcess(folderID int, title, desc string) int {
 	return v.CreateEmptyConv(folderID, title, desc, "process")
 }

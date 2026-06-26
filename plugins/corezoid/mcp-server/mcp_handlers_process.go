@@ -502,6 +502,36 @@ func handleDeleteFolder(ctx context.Context, args map[string]interface{}) (strin
 	return fmt.Sprintf("Folder #%d moved to Trash.", folderID), false
 }
 
+// handleModifyProcess renames a process / state diagram (conv) and/or updates
+// its description. At least one of title / description must be provided — the
+// API silently accepts an empty modify so we guard client-side. Unlike
+// push-process (which only deploys the scheme), this changes the conv title.
+func handleModifyProcess(ctx context.Context, args map[string]interface{}) (string, bool) {
+	processID, err := intArg(args, "process_id")
+	if err != nil {
+		return "Error: " + err.Error(), true
+	}
+	title := optStrArg(args, "title")
+	description := optStrArg(args, "description")
+	if title == "" && description == "" {
+		return "Error: at least one of title or description must be provided", true
+	}
+
+	v := NewValidator(ctx, 0)
+	if err := v.ModifyProcess(processID, title, description); err != nil {
+		return fmt.Sprintf("Error: %v", err), true
+	}
+
+	parts := []string{}
+	if title != "" {
+		parts = append(parts, fmt.Sprintf("title=%q", title))
+	}
+	if description != "" {
+		parts = append(parts, fmt.Sprintf("description=%q", description))
+	}
+	return fmt.Sprintf("Process #%d updated (%s)", processID, strings.Join(parts, ", ")), false
+}
+
 // handleCreateAlias creates a Corezoid alias (short_name → conv) pointing at
 // the process whose ID is encoded in the file path. Requires a configured
 // COREZOID_STAGE_ID since aliases are stage-scoped.
